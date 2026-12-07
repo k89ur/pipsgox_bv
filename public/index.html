@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1016">
+  <title>PipsGoX Market Scanners</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#index"><span>PIPS</span>GOX</a>
+      <div class="nav-label">SCANNERS</div>
+      <nav id="nav">
+        <a href="#index" data-page="index" class="active">Index RS</a>
+        <a href="#stock" data-page="stock">Stock RS + Technical</a>
+        <a href="#vcp" data-page="vcp">VCP Scan</a>
+        <a href="#insights" data-page="insights">Company Insights</a>
+      </nav>
+      <p class="side-note">Market scanners<br>India · NSE</p>
+    </aside>
+    <main>
+      <header class="mobile-head"><a class="brand" href="#index"><span>PIPS</span>GOX</a><select id="mobile-nav" aria-label="Choose scanner"><option value="index">Index RS</option><option value="stock">Stock RS + Technical</option><option value="vcp">VCP Scan</option><option value="insights">Company Insights</option></select></header>
+      <section id="page-index" class="page">
+        <div class="page-head"><div><div class="eyebrow">MARKET SCANNER</div><h1>NIFTY Relative Strength</h1><p>28 industry indices · IBD-style relative strength · Pine-compatible daily calculation</p></div><button class="primary" data-scan="index">↻ Run Index RS</button></div>
+        <div class="notice">63 / 126 / 189 / 252 trading bars · weighted 40% / 20% / 20% / 20% · NIFTY 50 benchmark</div>
+        <div id="index-results" class="results empty">Run a scan to calculate current relative strength.</div>
+      </section>
+      <section id="page-stock" class="page hidden">
+        <div class="page-head"><div><div class="eyebrow">MARKET SCANNER</div><h1>Stock RS + Technical</h1><p>Relative strength ranking with configurable price, trend, and 52 week high filters</p></div></div>
+        <div class="panel"><h2>Scan settings</h2><div class="controls">
+          <label class="check"><input id="stock-use-rs" type="checkbox" checked> Minimum RS</label><label>RS range<input id="stock-rs" type="text" value="80,100" inputmode="numeric"></label>
+          <label class="check"><input id="stock-use-high" type="checkbox" checked> Near 52W high</label><label>Max distance %<input id="stock-high" type="number" min="1" max="25" value="5"></label>
+          <label class="check"><input id="stock-use-price" type="checkbox" checked> Minimum price</label><label>Minimum LTP ₹<input id="stock-price" type="number" min="1" value="100"></label>
+          <label class="check"><input id="stock-minervini" type="checkbox" checked> Minervini MA trend</label><label class="check"><input id="stock-ma-rising" type="checkbox"> MA rising</label>
+          <label>Rising days<input id="stock-rising-days" type="number" min="5" max="40" value="20"></label>
+        </div><div class="actions"><button class="primary" data-scan="stock" data-mode="intraday">▶ Live Market Scan</button><button class="secondary" data-scan="stock" data-mode="eod">▶ After Market Scan</button><button class="secondary" data-reset="stock">↻ Reset Market Data</button></div></div>
+        <div id="stock-results" class="results empty">Set filters, then run a Stock RS scan.</div>
+      </section>
+      <section id="page-vcp" class="page hidden">
+        <div class="page-head"><div><div class="eyebrow">MARKET SCANNER</div><h1>VCP Type Scan</h1><p>Trend · 52W position · 50DMA position · 44SMA position</p></div></div>
+        <div class="panel"><h2>Scan settings</h2><div class="controls">
+          <label class="check"><input id="vcp-trend" type="checkbox" checked> Trend filter</label><label class="check"><input id="vcp-high-enabled" type="checkbox" checked> 52W high filter</label><label>Within high %<input id="vcp-high" type="number" min="0" max="10" step="0.5" value="5"></label>
+          <label class="check"><input id="vcp-low-enabled" type="checkbox"> 52W low filter</label><label>Minimum advance %<input id="vcp-low" type="number" min="30" max="300" step="5" value="70"></label>
+          <label class="check"><input id="vcp-dma-enabled" type="checkbox" checked> 50DMA position</label><label>50DMA ± %<input id="vcp-dma" type="number" min="0" max="30" value="15"></label>
+          <label class="check"><input id="vcp-sma-enabled" type="checkbox" checked> 44SMA position</label><label>44SMA above ≤ %<input id="vcp-sma" type="number" min="0" max="30" value="30"></label>
+          <label class="check"><input id="vcp-low44-enabled" type="checkbox" checked> Today low near 44SMA</label><label>Low vs 44SMA range %<input id="vcp-low44" type="text" value="-0.2,0.2" inputmode="decimal"></label>
+          <label class="check"><input id="vcp-candle" type="checkbox" checked> Close above open</label><label class="check"><input id="vcp-close-ma" type="checkbox" checked> Close above 44 &amp; 50 SMA</label>
+          <label class="check"><input id="vcp-use-rs" type="checkbox"> Minimum RS</label><label>RS range<input id="vcp-rs" type="text" value="80,100" inputmode="numeric"></label>
+        </div><div class="actions"><button class="primary" data-scan="vcp" data-mode="intraday">▶ Live Market Scan</button><button class="secondary" data-scan="vcp" data-mode="eod">▶ After Market Scan</button><button class="secondary" data-reset="vcp">↻ Reset Market Data</button></div></div>
+        <div id="vcp-results" class="results empty">Set filters, then run a VCP scan.</div>
+      </section>
+      <section id="page-insights" class="page hidden">
+        <div class="page-head"><div><div class="eyebrow">RESEARCH</div><h1>Company Insights</h1><p>Fundamentals, ownership, company position and NSE activity</p></div></div>
+        <div class="panel search-panel"><form id="insights-search"><label>Search stock<input id="insights-query" placeholder="NSE symbol or company name" autocomplete="off" minlength="2"></label><button class="primary">Search</button></form><div id="search-results"></div></div>
+        <div id="insights-results" class="results empty">Search for a company to view its insights.</div>
+      </section>
+      <footer>Data from NSE India, TradingView, Yahoo Finance, Screener.in and other public sources. For research use.</footer>
+    </main>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

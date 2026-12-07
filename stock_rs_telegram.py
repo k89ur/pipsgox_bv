@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import logging
 import os
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
@@ -8,18 +7,6 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 import requests
 
-
-class _HeadlessStreamlitCacheFilter(logging.Filter):
-    """Hide Streamlit's expected no-runtime cache fallback in Actions logs."""
-
-    def filter(self, record: logging.LogRecord) -> bool:
-        return not (
-            record.name == "streamlit.runtime.caching.cache_data_api"
-            and "No runtime found, using MemoryCacheStorageManager" in record.getMessage()
-        )
-
-
-logging.getLogger("streamlit.runtime.caching.cache_data_api").addFilter(_HeadlessStreamlitCacheFilter())
 
 IST = ZoneInfo("Asia/Kolkata")
 NSE_HOME = "https://www.nseindia.com/"

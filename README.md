@@ -1,51 +1,38 @@
-# NIFTY Index Relative Strength
+# PipsGoX Market Scanners
 
-Minimal Streamlit app that reproduces the supplied Pine Script's 28-index IBD-style RS calculation.
+PipsGoX provides Index RS, Stock RS + Technical, VCP, and Company Insights in a compact browser UI. Scanner calculations and data sources remain in the existing Python engines. The web service uses FastAPI and runs long scans as background jobs so the browser does not need to hold a long-running request open.
 
-## Calculation
+## Deploy on Render
 
-- Exact 28-index universe from the supplied script
-- NIFTY 50 benchmark
-- 63 trading bars: 40%
-- 126 trading bars: 20%
-- 189 trading bars: 20%
-- 252 trading bars: 20%
-- Relative performance = index return minus NIFTY 50 return
-- RS 1–99 = the supplied Pine percentile/ranking formula
+1. Push this repository to GitHub.
+2. In Render, choose **New → Blueprint** and connect the GitHub repository.
+3. Render reads `render.yaml`; review the `pipsgox-bv` web service and choose **Apply**.
+4. Wait for the first deploy to finish, then open the service URL.
 
-## Data
+The Blueprint uses a Singapore web service on the Starter plan, installs `requirements.txt`, starts `server:app`, and checks `/api/health`. You can change the service plan or region in `render.yaml` before creating the service. No database or secrets are required for the scanners. Render's in-memory job status and market-data cache reset when the service restarts, so an active scan must be submitted again after a restart.
 
-The app uses NSE historical index data as the primary source rather than guessing Yahoo Finance ticker mappings. Missing NSE series are reported as unavailable; they are never replaced with another instrument.
-
-## Run in GitHub Codespaces
+For local development:
 
 ```bash
 pip install -r requirements.txt
-streamlit run app.py --server.address 0.0.0.0 --server.port 8501
+uvicorn server:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Open forwarded port **8501**.
+## Scanners
 
-The first page load automatically runs the scan. **Refresh RS** forces a fresh NSE download.
+- **Index RS:** the 28-index universe, NIFTY 50 benchmark, 63 / 126 / 189 / 252 trading-bar relative performance, and Pine-compatible 1–99 ranking.
+- **Stock RS + Technical:** full NSE equity universe with optional RS, distance-from-52-week-high, minimum price, Minervini trend, and moving-average filters. Results include the separate F&O list.
+- **VCP:** same VCP qualification and filters as the existing scanner, including optional trend, 52-week range, 50DMA, 44SMA, candle, and RS checks.
+- **Company Insights:** Screener and NSE company data, historical valuation and growth, shareholders, peers, corporate actions, and one year of deal activity.
+
+Scans run one at a time in the service process. The API returns a job ID immediately and the browser polls for progress state and results. Job records are process-local; they are not a durable history.
 
 ## Daily Stock RS Telegram CSV
 
-The `Daily Stock RS Telegram` GitHub Actions workflow runs the Stock RS EOD scan at 21:00 IST every day. It skips weekends and dates listed as NSE Capital Market trading holidays. It sends the main Stock RS results CSV (not the separate F&O results) to Telegram.
+The GitHub Actions workflow runs the Stock RS EOD scan at 21:00 India time (15:30 UTC), skips weekends and NSE Capital Market trading holidays, and sends the main Stock RS results CSV to Telegram. It excludes the separately displayed F&O results. To enable delivery, add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` as repository Actions secrets. The bot must be able to message the destination. The workflow can also be started manually from GitHub Actions.
 
-To enable delivery, add the repository Actions secrets `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. The bot must be able to message the target chat. The workflow can also be started manually from the Actions tab.
+The scheduled run checks that NSE reports today's date as its latest trade date. If NSE cannot confirm the date, the job fails without scanning. GitHub Actions schedules can start later than the configured minute during high load.
 
-## Important
+## Notes
 
-This is an IBD-style approximation based on the supplied Pine formula. It is not IBD's proprietary RS Rating.
-
-## Daily Stock RS CSV to Telegram
-
-A GitHub Actions workflow runs only the **Stock RS** after-market scan at **21:00 India time** (`15:30 UTC`). It uses the page's default filters (RS 80–100, within 5% of the 52-week high, minimum price ₹100, Minervini MA trend on, MA rising off), sends the main Stock RS results as a CSV, and excludes the separately displayed F&O rows. Saturdays and Sundays are skipped. On weekdays, it scans only when NSE's Capital Market status reports today's date as the latest trade date; if NSE cannot confirm the date, the job fails without scanning.
-
-To enable delivery after pushing this repository to GitHub:
-
-1. Create a Telegram bot with [@BotFather](https://t.me/BotFather), then start a chat with the bot (or add it to the destination group).
-2. In the repository's **Settings → Secrets and variables → Actions**, add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` as repository secrets.
-3. Ensure Actions are enabled. The `Daily Stock RS Telegram CSV` workflow can be run manually with **Run workflow** to verify setup.
-
-The scheduled run requires the repository to be hosted on GitHub and the workflow to exist on its default branch. GitHub Actions schedules can start a little later than the configured minute during high load. NSE status, market data, and Telegram must be reachable for a successful run. A manual workflow run on a non-trading day also skips based on NSE's current trade date.
+The RS score is an IBD-style approximation, not IBD's proprietary RS Rating. Market data and third-party public sources may be delayed or temporarily unavailable.

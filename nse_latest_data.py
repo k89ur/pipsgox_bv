@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 import requests
-import streamlit as st
+from functools import lru_cache
 import yfinance as yf
 
 NSE_BHAVCOPY_URLS = (
@@ -164,7 +164,7 @@ def _fetch_nse_bhavcopy(
     raise RuntimeError(f"Unable to retrieve a recent NSE bhavcopy: {last_error}")
 
 
-@st.cache_data(show_spinner=False, persist="disk", max_entries=20)
+@lru_cache(maxsize=20)
 def _fetch_latest_nse_close_cached(
     max_lookback_days: int,
     require_today: bool,
@@ -178,7 +178,7 @@ def _fetch_latest_nse_close_cached(
     return actual_date, dict(zip(df["SYMBOL"], df["CLOSE_PRICE"].astype(float)))
 
 
-@st.cache_data(show_spinner=False, persist="disk", max_entries=20)
+@lru_cache(maxsize=20)
 def _fetch_latest_nse_ohlc_cached(
     max_lookback_days: int,
     require_today: bool,
